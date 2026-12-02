@@ -1,6 +1,6 @@
 # Projet Recettes : les fiches
 
-Le projet est découpé en **8 fiches**, sur le modèle des TP de Mr Rojo.
+Le projet est découpé en **11 fiches**, sur le modèle des TP de Mr Rojo.
 Chaque dossier `fiche-NN` contient trois fichiers :
 
 | Fichier | Rôle |
@@ -38,6 +38,12 @@ Il n'y a **pas d'API à lancer** : la base est hébergée par Firebase.
 | 06 | L'image d'aperçu : caméra, galerie, compression | 1 h 30 |
 | 07 | Les recherches : par libellé, par catégorie, par ingrédient | 1 h 30 |
 | 08 | Sécurité (règles Firestore) et application Android | 1 h 30 |
+| 09 | Connexion Google avec Firebase Authentication | 2 h |
+| 10 | Notifications locales avec Capacitor | 1 h |
+| 11 | Préférences locales en SQLite | 1 h 30 |
+
+Les fiches 09 à 11 complètent le projet sur Android. Elles installent des plugins Capacitor
+supplémentaires et demandent de synchroniser le projet natif avec `npx cap sync`.
 
 ## Le modèle de la base (rappel)
 

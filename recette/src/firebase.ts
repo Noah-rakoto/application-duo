@@ -1,5 +1,7 @@
 import { initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
+import { Capacitor } from '@capacitor/core';
+import { getAuth, indexedDBLocalPersistence, initializeAuth } from 'firebase/auth';
 
 const app = initializeApp({
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -10,3 +12,7 @@ const app = initializeApp({
 
 // elle est stocke ou apres ? -> dans le navigateur
 export const db = getFirestore(app); // la base, utilisée par tous les services
+
+export const auth = Capacitor.isNativePlatform()
+  ? initializeAuth(app, { persistence: indexedDBLocalPersistence })
+  : getAuth(app);

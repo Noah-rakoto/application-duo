@@ -6,10 +6,64 @@ ion-content {
 .entete {
   padding: calc(env(safe-area-inset-top) + 28px) 20px 8px;
 }
+.entete-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.actions-compte {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 1 260px;
+  min-width: 0;
+}
 .sur-titre {
   margin: 0 0 6px;
   color: var(--app-muted);
   font-weight: 500;
+}
+.identite {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--app-card);
+  box-shadow: var(--app-shadow);
+  color: var(--app-accent-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.avatar-compte,
+.avatar-defaut {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+.avatar-compte {
+  object-fit: cover;
+}
+.avatar-defaut {
+  font-size: 1rem;
+}
+.identite span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bouton-deconnexion {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --color: var(--app-muted);
 }
 .entete h1 {
   margin: 0;

@@ -185,7 +185,11 @@ async function enregistrer() {
     const toast = await toastController.create({ message: 'Recette modifiée', duration: 2000, color: 'success' });
     await toast.present();
     // 'back' : on revient sur la page Détail déjà ouverte au lieu d'en empiler une deuxième
-    ionRouter.navigate(`/tabs/recettes/${idRecette}`, 'back');
+    // pourquoi le lien change mais ne redirige pas ? parce que le composant DétailRecette est déjà monté et qu'il ne se remonte pas si on change juste l'URL
+    // il faut donc utiliser le router d'Ionic pour forcer la navigation vers la page DétailRecette
+    console.log('Navigation vers la page DétailRecette');
+    // ionRouter.navigate(`/tabs/recettes/${idRecette}`, 'back');
+    ionRouter.navigate(`/tabs/recettes/${idRecette}`, 'forward', 'replace');
   } catch (e) {
     const toast = await toastController.create({
       message: e instanceof Error ? e.message : "Erreur lors de l'enregistrement",

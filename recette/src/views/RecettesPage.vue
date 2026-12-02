@@ -10,7 +10,32 @@
 
       <!-- En-tête -->
       <header class="entete">
-        <p class="sur-titre">Bon appétit</p>
+        <div class="entete-haut">
+          <p class="sur-titre">Bon appétit</p>
+          <div class="actions-compte">
+            <div class="identite" :aria-label="`Session de ${nomAffiche}`">
+              <img
+                v-if="utilisateur?.photoURL && !photoCompteEnErreur"
+                class="avatar-compte"
+                :src="utilisateur.photoURL"
+                alt=""
+                @error="photoCompteEnErreur = true"
+              />
+              <ion-icon v-else class="avatar-defaut" :icon="personCircleOutline" aria-hidden="true" />
+              <span>{{ nomAffiche }}</span>
+            </div>
+            <ion-button
+              class="bouton-deconnexion"
+              fill="clear"
+              aria-label="Se déconnecter"
+              title="Se déconnecter"
+              :disabled="deconnexionEnCours"
+              @click="seDeconnecter"
+            >
+              <ion-icon slot="icon-only" :icon="logOutOutline" />
+            </ion-button>
+          </div>
+        </div>
         <h1>Que cuisine-t-on<br />aujourd'hui ?</h1>
       </header>
 
@@ -106,7 +131,7 @@ import { ref, computed, onMounted, watch } from 'vue';
 import {
   IonPage, IonContent, IonRefresher, IonRefresherContent,
   IonCard, IonLabel, IonSpinner, IonButton, IonIcon,
-  onIonViewWillEnter, IonSearchbar, IonSegment, IonSelect, IonSelectOption, IonSegmentButton
+  onIonViewWillEnter, IonSearchbar, IonSegment, IonSelect, IonSelectOption, IonSegmentButton, toastController
 } from '@ionic/vue';
 import type { Categorie, Ingredient, Recette } from '@/types/recette';
 import { getCategories } from '@/services/categorieService';
@@ -114,8 +139,11 @@ import recetteService from '@/services/recetteService';
 import ingredientService from '@/services/ingredientService';
 import { formatDate } from '../../utils/format';
 import { normaliser, iconeCategorie } from '../../utils/format';
-import { gridOutline, nutritionOutline, alertCircleOutline, bookOutline, searchOutline } from 'ionicons/icons';
+import { gridOutline, nutritionOutline, alertCircleOutline, bookOutline, searchOutline, personCircleOutline, logOutOutline } from 'ionicons/icons';
+import { useRouter } from 'vue-router';
+import { nomAffiche, utilisateur, deconnecter } from '@/services/authService';
 
+const router = useRouter();
 const recettes = ref<Recette[]>([]);
 const categories = ref<Categorie[]>([]);
 const ingredients = ref<Ingredient[]>([]);
@@ -125,6 +153,32 @@ const rechercheLibelle = ref<string>('');
 const idCategorie = ref<string>('');
 const idIngredient = ref<string[]>(['tous']);
 const idsRecettesAvecIngredient = ref<Set<string>>(new Set());
+const deconnexionEnCours = ref(false);
+const photoCompteEnErreur = ref(false);
+
+// c'est comme qu'on prend la photo ? -> on vérifie si la photo est bien chargée
+watch(() => utilisateur.value?.photoURL, () => {
+  photoCompteEnErreur.value = false;
+});
+
+async function seDeconnecter() {
+  if (deconnexionEnCours.value) return;
+  deconnexionEnCours.value = true;
+  try {
+    await deconnecter();
+    await router.replace('/connexion');
+  } catch (e) {
+    const toast = await toastController.create({
+      message: e instanceof Error ? e.message : 'Impossible de se déconnecter.',
+      duration: 3000,
+      color: 'danger',
+    });
+    await toast.present();
+    console.error(e);
+  } finally {
+    deconnexionEnCours.value = false;
+  }
+}
 
 watch(idIngredient, async (newId) => {
   newId ? idsRecettesAvecIngredient.value = await recetteService.getIdsRecettesAvecIngredient(newId) : idsRecettesAvecIngredient.value = new Set();

@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import { IonPage, IonTabs, IonRouterOutlet, IonTabBar, IonTabButton, IonIcon, IonLabel, IonBadge, IonFabButton } from '@ionic/vue';
+import { IonPage, IonTabs, IonRouterOutlet, IonTabBar, IonTabButton, IonIcon, IonLabel, IonFabButton } from '@ionic/vue';
 import { restaurantOutline, add } from 'ionicons/icons';
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
