@@ -45,12 +45,30 @@ VITE_FIREBASE_APP_ID=...
 
 ---
 
+## 1 bis. Récupérer `google-services.json` (connexion Google)
+
+La connexion Google sur téléphone (`@capacitor-firebase/authentication`) a besoin du fichier
+`google-services.json` du projet Firebase.
+
+1. Console Firebase → ⚙️ **Paramètres du projet** → onglet **Général** → section « Vos applications ».
+2. Choisir l'application Android **`mg.itu.recettes`** (la créer avec ce nom de package si elle n'existe pas).
+3. Télécharger **`google-services.json`**. Il sera copié dans `android/app/` à l'étape 3.
+
+> Comme le `.env`, ce fichier n'est pas sur GitHub (le dossier `android/` est ignoré).
+> Le récupérer depuis la console ou se l'envoyer à la main.
+
+---
+
 ## 2. Construire la partie web
 
 ```bash
-npm install          # si node_modules manque ou si package.json a changé
-npm run build        # vérifie les types (vue-tsc) puis crée dist/
+npm install --legacy-peer-deps   # si node_modules manque ou si package.json a changé
+npm run build                    # vérifie les types (vue-tsc) puis crée dist/
 ```
+
+> **Pourquoi `--legacy-peer-deps` ?** `@capacitor-firebase/authentication` déclare
+> `firebase@^12` alors que le projet utilise `firebase@^13`. Un simple `npm install`
+> s'arrête avec `ERESOLVE ... Conflicting peer dependency: firebase`.
 
 S'il y a une erreur TypeScript, le build s'arrête : il faut la corriger avant de continuer.
 
@@ -77,6 +95,45 @@ et vérifier qu'il y a, **avant** la balise `<application>` :
 
 (`INTERNET` est normalement déjà présent : c'est lui qui permet de parler à Firestore.)
 
+### Connexion Google : 3 réglages à faire
+
+**a) Copier `google-services.json`** (récupéré à l'étape 1 bis) :
+
+```bash
+cp ~/Téléchargements/google-services.json android/app/
+```
+
+> ⚠️ Sans ce fichier, Gradle **ne plante pas** : il affiche juste
+> `google-services.json not found, google-services plugin not applied` et construit l'APK quand même.
+> Mais la connexion Google échouera sur le téléphone.
+
+**b) Activer le fournisseur Google du plugin** : dans `android/variables.gradle`, ajouter
+dans le bloc `ext { ... }` :
+
+```gradle
+    rgcfaIncludeGoogle = true
+```
+
+Sans cette ligne, le plugin n'embarque pas la bibliothèque Google Sign-In et
+`signInWithGoogle()` échoue à l'exécution.
+
+**c) Enregistrer l'empreinte SHA-1 de SA machine dans Firebase**
+
+Chaque PC signe l'APK de debug avec sa propre clé (`~/.android/debug.keystore`).
+Google refuse la connexion si l'empreinte de cette clé n'est pas déclarée dans Firebase.
+
+```bash
+cd android
+./gradlew signingReport
+cd ..
+```
+
+Copier la ligne `SHA1:` de la variante `debug`, puis dans la console Firebase :
+**Paramètres du projet → application Android `mg.itu.recettes` → Ajouter une empreinte**.
+
+> Chaque membre du binôme doit ajouter **son** SHA-1.
+> Après l'ajout, **retélécharger** `google-services.json` et remplacer celui de `android/app/`.
+
 ---
 
 ## 4. Copier le build web dans Android
@@ -87,6 +144,9 @@ npx cap sync android
 
 > **À refaire à chaque modification du code** : `npm run build` puis `npx cap sync android`.
 > Sinon l'APK contient l'ancienne version.
+>
+> **À refaire aussi après l'ajout d'un plugin Capacitor** (ex. `@capacitor-firebase/authentication`) :
+> c'est `cap sync` qui l'ajoute au projet Android (`android/capacitor.settings.gradle`).
 
 ---
 
@@ -158,6 +218,8 @@ Une notification « APK(s) generated » apparaît, cliquer sur **locate** pour t
 ## 7. Tester sur le téléphone
 
 - [ ] Le téléphone a **internet** (Wi-Fi ou données) : les recettes viennent de Firestore
+- [ ] **Connexion avec Google** : le sélecteur de compte s'ouvre et on arrive sur la liste
+- [ ] **Continuer en invité** fonctionne aussi
 - [ ] La liste des recettes s'affiche
 - [ ] Créer une recette avec une photo (caméra **et** galerie) : accepter les permissions
 - [ ] Modifier puis supprimer une recette
@@ -190,3 +252,7 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 | `adb devices` affiche `unauthorized` | Débogage non accepté sur le téléphone | Débrancher / rebrancher et accepter la fenêtre sur le téléphone |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Une version signée autrement est déjà installée | Désinstaller l'appli du téléphone, puis réinstaller |
 | La caméra ne s'ouvre pas | Permission manquante ou refusée | Vérifier le `AndroidManifest.xml` (étape 3) et les autorisations de l'appli dans les paramètres du téléphone |
+| `npm install` : `ERESOLVE` / `Conflicting peer dependency: firebase` | Le plugin d'auth attend firebase 12, le projet utilise firebase 13 | `npm install --legacy-peer-deps` |
+| Connexion Google : `Error 10` / `DEVELOPER_ERROR` | SHA-1 de la machine absent de Firebase, ou `google-services.json` pas à jour | Ajouter le SHA-1 (étape 3c), retélécharger `google-services.json`, refaire `cap sync` + build |
+| Connexion Google : erreur dès l'appui sur le bouton / plugin introuvable | `rgcfaIncludeGoogle` absent, ou `cap sync` pas refait après l'ajout du plugin | Étape 3b puis `npx cap sync android` |
+| Gradle affiche `google-services.json not found` | Fichier absent de `android/app/` | Étape 3a |
