@@ -1,0 +1,165 @@
+/* Page de connexion : même langage que la page détail
+   (bandeau pêche + feuille arrondie + cartes blanches) */
+.connexion-page {
+  --background: var(--app-bg);
+}
+ion-content {
+  --background: var(--app-bg);
+}
+
+.connexion {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* ---------- Bandeau ---------- */
+.hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 300px;
+  padding-top: env(safe-area-inset-top);
+  overflow: hidden;
+  background: linear-gradient(135deg, #fde3cf, #f7b98d);
+}
+
+.marque {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 30px;
+  background: var(--app-dock);
+  color: var(--ion-color-primary);
+  font-size: 2.8rem;
+  box-shadow: 0 14px 32px rgba(38, 36, 34, 0.28);
+}
+
+/* Petites tuiles décoratives qui flottent autour du logo */
+.bulle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(6px);
+  color: #8a4419;
+  font-size: 1.5rem;
+  box-shadow: 0 6px 18px rgba(138, 68, 25, 0.12);
+  animation: flotter 5s ease-in-out infinite;
+}
+.bulle-1 {
+  top: calc(env(safe-area-inset-top) + 48px);
+  left: 14%;
+  transform: rotate(-12deg);
+}
+.bulle-2 {
+  top: calc(env(safe-area-inset-top) + 76px);
+  right: 12%;
+  transform: rotate(10deg);
+  animation-delay: -1.6s;
+}
+.bulle-3 {
+  bottom: 62px;
+  left: 22%;
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  font-size: 1.25rem;
+  transform: rotate(8deg);
+  animation-delay: -3.2s;
+}
+
+@keyframes flotter {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bulle { animation: none; }
+}
+
+/* ---------- Feuille ---------- */
+.feuille {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: 520px;
+  margin: -36px auto 0;
+  padding: 28px 20px calc(env(safe-area-inset-bottom) + 32px);
+  border-radius: 36px 36px 0 0;
+  background: var(--app-bg);
+}
+
+.puce {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+h1 {
+  margin: 14px 0 0;
+  color: var(--app-text);
+  font-size: clamp(1.9rem, 8vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.description {
+  max-width: 360px;
+  margin: 14px 0 24px;
+  color: var(--app-muted);
+  line-height: 1.6;
+}
+
+/* ---------- Carte de connexion ---------- */
+.carte-connexion {
+  padding: 18px;
+  border-radius: var(--app-radius);
+  background: var(--app-card);
+  box-shadow: var(--app-shadow);
+}
+
+.bouton-anonyme {
+  --background: var(--app-dock);
+  --background-hover: var(--app-dock);
+  --color: #fff;
+  --border-radius: 16px;
+  --box-shadow: 0 10px 24px rgba(38, 36, 34, 0.22);
+  min-height: 54px;
+  margin: 0;
+  font-size: 1rem;
+}
+.bouton-anonyme ion-icon {
+  color: var(--ion-color-primary);
+  font-size: 1.25rem;
+}
+
+.astuce {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 14px 0 0;
+  color: var(--app-muted);
+  font-size: 0.82rem;
+}
+.astuce ion-icon {
+  color: var(--app-accent-text);
+}
+
+.message-erreur p {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(214, 58, 69, 0.1);
+  font-size: 0.88rem;
+  text-align: center;
+}
