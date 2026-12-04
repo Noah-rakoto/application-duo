@@ -8,30 +8,22 @@
         <p class="sur-titre">Bienvenue dans votre cuisine</p>
         <h1>Vos recettes,<br />toujours à portée de main.</h1>
         <p class="description">
-          Connectez-vous pour retrouver et partager vos idées gourmandes.
-          Vous pouvez aussi découvrir l’application en mode invité.
+          Entrez sans compte : une session anonyme est créée sur cet appareil.
         </p>
 
-        <section class="carte-connexion" aria-label="Choisir un mode de connexion">
-          <ion-button expand="block" class="bouton-google" @click="seConnecter" :disabled="chargement">
+        <section class="carte-connexion" aria-label="Connexion">
+          <ion-button expand="block" class="bouton-anonyme" @click="seConnecter" :disabled="chargement">
             <ion-spinner v-if="chargement" name="crescent" />
             <template v-else>
-              <ion-icon slot="start" :icon="logoGoogle" />
-              Continuer avec Google
+              <ion-icon slot="start" :icon="personOutline" />
+              Continuer en anonyme
             </template>
-          </ion-button>
-
-          <div class="separateur"><span>ou</span></div>
-
-          <ion-button expand="block" fill="outline" class="bouton-invite" @click="entrerEnInvite" :disabled="chargement">
-            Continuer en tant qu’invité
           </ion-button>
 
           <ion-text v-if="erreur" color="danger" class="message-erreur">
             <p>{{ erreur }}</p>
           </ion-text>
         </section>
-        <p class="note">Vous pourrez vous connecter à tout moment.</p>
       </main>
     </ion-content>
   </ion-page>
@@ -41,8 +33,8 @@
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { IonPage, IonContent, IonButton, IonSpinner, IonText, IonIcon } from '@ionic/vue';
-import { logoGoogle, restaurantOutline } from 'ionicons/icons';
-import { authPret, connecterAvecGoogle, continuerEnInvite } from '@/services/authService';
+import { personOutline, restaurantOutline } from 'ionicons/icons';
+import { connecterAnonymement } from '@/services/authService';
 
 const route = useRoute();
 const router = useRouter();
@@ -60,19 +52,13 @@ async function seConnecter() {
   chargement.value = true;
   erreur.value = '';
   try {
-    await connecterAvecGoogle();
+    await connecterAnonymement();
     await router.replace(destinationApresConnexion());
   } catch {
-    erreur.value = "La connexion a été annulée ou a échoué.";
+    erreur.value = "La connexion anonyme a échoué.";
   } finally {
     chargement.value = false;
   }
-}
-
-async function entrerEnInvite() {
-  continuerEnInvite();
-  await authPret;
-  await router.replace(destinationApresConnexion());
 }
 </script>
 
@@ -134,54 +120,25 @@ h1 {
   box-shadow: var(--app-shadow);
 }
 
-.bouton-google,
-.bouton-invite {
+.bouton-anonyme {
   min-height: 50px;
   margin: 0;
 }
 
-.bouton-google {
+.bouton-anonyme {
   --background: var(--app-dock);
   --color: #fff;
   --border-radius: 16px;
 }
 
-.bouton-google ion-icon {
+.bouton-anonyme ion-icon {
   font-size: 1.2rem;
 }
 
-.bouton-invite {
-  --border-color: var(--app-soft);
-  --color: var(--app-text);
-  --border-radius: 16px;
-}
-
-.separateur {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 17px 0;
-  color: var(--app-muted);
-  font-size: 0.8rem;
-}
-
-.separateur::before,
-.separateur::after {
-  flex: 1;
-  height: 1px;
-  background: var(--app-soft);
-  content: '';
-}
 
 .message-erreur p {
   margin: 14px 0 0;
   font-size: 0.9rem;
 }
 
-.note {
-  margin: 18px 0 0;
-  color: var(--app-muted);
-  font-size: 0.8rem;
-  text-align: center;
-}
 </style>

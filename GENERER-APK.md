@@ -1,6 +1,6 @@
 # Générer l'APK de l'application Recettes et l'installer sur son téléphone
 
-Ce guide part du projet `recette/` (Ionic + Vue + Capacitor 8 + Firebase).
+Ce guide part du projet `recette/` (Ionic + Vue + Capacitor 8 + Firebase + SQLite).
 Toutes les commandes se lancent **depuis le dossier `recette/`**.
 
 ```bash
@@ -13,10 +13,13 @@ cd ~/itu/S5/"Mr Rojo"/application-duo/recette
 
 | Outil | Commande de vérification | Attendu |
 |---|---|---|
-| Node / npm | `node -v` | v20 ou plus |
+| Node / npm | `node -v` | **v22 ou plus** (exigé par la CLI Capacitor 8 pour `npx cap ...`) |
 | Java (JDK) | `java -version` | **21** (obligatoire pour Capacitor 8) |
 | SDK Android | `ls ~/Android/Sdk` | `platforms`, `build-tools`, `platform-tools` |
 | adb | `adb version` | une version s'affiche |
+
+> Avec nvm : `nvm install 24 && nvm use 24`. Sous Node 20, `npx cap sync` s'arrête avec
+> `The Capacitor CLI requires NodeJS >=22.0.0`.
 
 Si Gradle ne trouve pas le SDK, ajouter dans `~/.bashrc` puis faire `source ~/.bashrc` :
 
@@ -45,30 +48,28 @@ VITE_FIREBASE_APP_ID=...
 
 ---
 
-## 1 bis. Récupérer `google-services.json` (connexion Google)
+## 1 bis. Activer la connexion anonyme dans Firebase (une seule fois)
 
-La connexion Google sur téléphone (`@capacitor-firebase/authentication`) a besoin du fichier
-`google-services.json` du projet Firebase.
+L'application se connecte en **anonyme** (`signInAnonymously`) : pas de compte Google,
+donc ni `google-services.json` ni empreinte SHA-1 à déclarer.
 
-1. Console Firebase → ⚙️ **Paramètres du projet** → onglet **Général** → section « Vos applications ».
-2. Choisir l'application Android **`mg.itu.recettes`** (la créer avec ce nom de package si elle n'existe pas).
-3. Télécharger **`google-services.json`**. Il sera copié dans `android/app/` à l'étape 3.
+Console Firebase → **Authentication** → onglet **Sign-in method** → **Add new provider**
+→ **Anonymous** → activer **Enable** → **Save**.
 
-> Comme le `.env`, ce fichier n'est pas sur GitHub (le dossier `android/` est ignoré).
-> Le récupérer depuis la console ou se l'envoyer à la main.
+> Sans ce réglage, le bouton « Continuer en anonyme » affiche « La connexion anonyme a échoué. »
+> Ce réglage est fait une fois pour tout le projet Firebase, pas par téléphone ni par PC.
 
 ---
 
 ## 2. Construire la partie web
 
 ```bash
-npm install --legacy-peer-deps   # si node_modules manque ou si package.json a changé
-npm run build                    # vérifie les types (vue-tsc) puis crée dist/
+npm install      # si node_modules manque ou si package.json a changé
+npm run build    # vérifie les types (vue-tsc) puis crée dist/
 ```
 
-> **Pourquoi `--legacy-peer-deps` ?** `@capacitor-firebase/authentication` déclare
-> `firebase@^12` alors que le projet utilise `firebase@^13`. Un simple `npm install`
-> s'arrête avec `ERESOLVE ... Conflicting peer dependency: firebase`.
+> `npm install` installe aussi `@capacitor-community/sqlite` (le thème clair / sombre
+> est enregistré dans une base SQLite sur le téléphone).
 
 S'il y a une erreur TypeScript, le build s'arrête : il faut la corriger avant de continuer.
 
@@ -95,45 +96,6 @@ et vérifier qu'il y a, **avant** la balise `<application>` :
 
 (`INTERNET` est normalement déjà présent : c'est lui qui permet de parler à Firestore.)
 
-### Connexion Google : 3 réglages à faire
-
-**a) Copier `google-services.json`** (récupéré à l'étape 1 bis) :
-
-```bash
-cp ~/Téléchargements/google-services.json android/app/
-```
-
-> ⚠️ Sans ce fichier, Gradle **ne plante pas** : il affiche juste
-> `google-services.json not found, google-services plugin not applied` et construit l'APK quand même.
-> Mais la connexion Google échouera sur le téléphone.
-
-**b) Activer le fournisseur Google du plugin** : dans `android/variables.gradle`, ajouter
-dans le bloc `ext { ... }` :
-
-```gradle
-    rgcfaIncludeGoogle = true
-```
-
-Sans cette ligne, le plugin n'embarque pas la bibliothèque Google Sign-In et
-`signInWithGoogle()` échoue à l'exécution.
-
-**c) Enregistrer l'empreinte SHA-1 de SA machine dans Firebase**
-
-Chaque PC signe l'APK de debug avec sa propre clé (`~/.android/debug.keystore`).
-Google refuse la connexion si l'empreinte de cette clé n'est pas déclarée dans Firebase.
-
-```bash
-cd android
-./gradlew signingReport
-cd ..
-```
-
-Copier la ligne `SHA1:` de la variante `debug`, puis dans la console Firebase :
-**Paramètres du projet → application Android `mg.itu.recettes` → Ajouter une empreinte**.
-
-> Chaque membre du binôme doit ajouter **son** SHA-1.
-> Après l'ajout, **retélécharger** `google-services.json` et remplacer celui de `android/app/`.
-
 ---
 
 ## 4. Copier le build web dans Android
@@ -145,8 +107,9 @@ npx cap sync android
 > **À refaire à chaque modification du code** : `npm run build` puis `npx cap sync android`.
 > Sinon l'APK contient l'ancienne version.
 >
-> **À refaire aussi après l'ajout d'un plugin Capacitor** (ex. `@capacitor-firebase/authentication`) :
-> c'est `cap sync` qui l'ajoute au projet Android (`android/capacitor.settings.gradle`).
+> **À refaire aussi après l'ajout ou la suppression d'un plugin Capacitor** (ex. `@capacitor-community/sqlite`) :
+> c'est `cap sync` qui met à jour le projet Android (`android/capacitor.settings.gradle`).
+> La sortie doit lister `@capacitor-community/sqlite`, `@capacitor/camera` et `@capacitor/preferences`.
 
 ---
 
@@ -218,8 +181,10 @@ Une notification « APK(s) generated » apparaît, cliquer sur **locate** pour t
 ## 7. Tester sur le téléphone
 
 - [ ] Le téléphone a **internet** (Wi-Fi ou données) : les recettes viennent de Firestore
-- [ ] **Connexion avec Google** : le sélecteur de compte s'ouvre et on arrive sur la liste
-- [ ] **Continuer en invité** fonctionne aussi
+- [ ] **Continuer en anonyme** : on arrive sur la liste, la pastille affiche « Anonyme »
+      (l'utilisateur apparaît dans Firebase → Authentication → Users, type « Anonymous »)
+- [ ] **Thème** : le bouton lune / soleil de l'accueil passe en sombre puis en clair
+- [ ] **Thème mémorisé (SQLite)** : passer en sombre, fermer complètement l'appli, la relancer → elle démarre en sombre
 - [ ] La liste des recettes s'affiche
 - [ ] Créer une recette avec une photo (caméra **et** galerie) : accepter les permissions
 - [ ] Modifier puis supprimer une recette
@@ -252,7 +217,7 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 | `adb devices` affiche `unauthorized` | Débogage non accepté sur le téléphone | Débrancher / rebrancher et accepter la fenêtre sur le téléphone |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Une version signée autrement est déjà installée | Désinstaller l'appli du téléphone, puis réinstaller |
 | La caméra ne s'ouvre pas | Permission manquante ou refusée | Vérifier le `AndroidManifest.xml` (étape 3) et les autorisations de l'appli dans les paramètres du téléphone |
-| `npm install` : `ERESOLVE` / `Conflicting peer dependency: firebase` | Le plugin d'auth attend firebase 12, le projet utilise firebase 13 | `npm install --legacy-peer-deps` |
-| Connexion Google : `Error 10` / `DEVELOPER_ERROR` | SHA-1 de la machine absent de Firebase, ou `google-services.json` pas à jour | Ajouter le SHA-1 (étape 3c), retélécharger `google-services.json`, refaire `cap sync` + build |
-| Connexion Google : erreur dès l'appui sur le bouton / plugin introuvable | `rgcfaIncludeGoogle` absent, ou `cap sync` pas refait après l'ajout du plugin | Étape 3b puis `npx cap sync android` |
-| Gradle affiche `google-services.json not found` | Fichier absent de `android/app/` | Étape 3a |
+| `The Capacitor CLI requires NodeJS >=22.0.0` | Node trop ancien | `nvm use 24` (ou installer Node 22+) |
+| « La connexion anonyme a échoué. » | Fournisseur Anonymous désactivé, ou pas d'internet | Étape 1 bis ; vérifier la connexion du téléphone |
+| Le thème revient en clair au redémarrage | Plugin SQLite absent de l'APK | `npx cap sync android` (doit lister `@capacitor-community/sqlite`), puis rebuild |
+| Une couleur modifiée dans le code ne change pas sur le téléphone | La table `themes` est déjà remplie (`INSERT OR IGNORE`) | Désinstaller l'appli puis réinstaller (efface la base SQLite) |

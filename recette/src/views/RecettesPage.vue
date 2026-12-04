@@ -14,14 +14,7 @@
           <p class="sur-titre">Bon appétit</p>
           <div class="actions-compte">
             <div class="identite" :aria-label="`Session de ${nomAffiche}`">
-              <img
-                v-if="utilisateur?.photoURL && !photoCompteEnErreur"
-                class="avatar-compte"
-                :src="utilisateur.photoURL"
-                alt=""
-                @error="photoCompteEnErreur = true"
-              />
-              <ion-icon v-else class="avatar-defaut" :icon="personCircleOutline" aria-hidden="true" />
+              <ion-icon class="avatar-defaut" :icon="personCircleOutline" aria-hidden="true" />
               <span>{{ nomAffiche }}</span>
             </div>
             <ion-button
@@ -150,7 +143,7 @@ import { formatDate } from '../../utils/format';
 import { normaliser, iconeCategorie } from '../../utils/format';
 import { gridOutline, nutritionOutline, alertCircleOutline, bookOutline, searchOutline, personCircleOutline, logOutOutline, moonOutline, sunnyOutline } from 'ionicons/icons';
 import { useRouter } from 'vue-router';
-import { nomAffiche, utilisateur, deconnecter } from '@/services/authService';
+import { nomAffiche, deconnecter } from '@/services/authService';
 import { appliquerTheme } from '@/services/preferenceService';
 
 // Thème : l'état initial vient de main.ts (classe posée sur <html> après lecture SQLite)
@@ -172,12 +165,6 @@ const idCategorie = ref<string>('');
 const idIngredient = ref<string[]>(['tous']);
 const idsRecettesAvecIngredient = ref<Set<string>>(new Set());
 const deconnexionEnCours = ref(false);
-const photoCompteEnErreur = ref(false);
-
-// c'est comme qu'on prend la photo ? -> on vérifie si la photo est bien chargée
-watch(() => utilisateur.value?.photoURL, () => {
-  photoCompteEnErreur.value = false;
-});
 
 async function seDeconnecter() {
   if (deconnexionEnCours.value) return;

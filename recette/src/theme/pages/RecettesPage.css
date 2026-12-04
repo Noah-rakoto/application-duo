@@ -38,15 +38,11 @@ ion-content {
   font-size: 0.78rem;
   font-weight: 700;
 }
-.avatar-compte,
 .avatar-defaut {
   flex: none;
   width: 20px;
   height: 20px;
   border-radius: 50%;
-}
-.avatar-compte {
-  object-fit: cover;
 }
 .avatar-defaut {
   font-size: 1rem;
