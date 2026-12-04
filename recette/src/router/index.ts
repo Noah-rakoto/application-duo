@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import type { RouteRecordRaw } from 'vue-router';
 import TabsPage from '@/views/TabsPage.vue';
-import { authPret, estInvite, utilisateur } from '@/services/authService';
+import { authPret, utilisateur } from '@/services/authService';
 
 const routes: RouteRecordRaw[] = [
   { path: '/', redirect: '/tabs/recettes' },
@@ -24,7 +24,7 @@ router.beforeEach(async (to) => {
   if (!to.matched.some((record) => record.meta.requiresAccess)) return true;
 
   await authPret;
-  if (utilisateur.value || estInvite.value) return true;
+  if (utilisateur.value) return true;
 
   return {
     path: '/connexion',
