@@ -1,30 +1,45 @@
 <template>
   <ion-page class="connexion-page">
-    <ion-content class="ion-padding">
-      <main class="connexion-contenu">
-        <div class="marque" aria-hidden="true">
-          <ion-icon :icon="restaurantOutline" />
-        </div>
-        <p class="sur-titre">Bienvenue dans votre cuisine</p>
-        <h1>Vos recettes,<br />toujours à portée de main.</h1>
-        <p class="description">
-          Entrez sans compte : une session anonyme est créée sur cet appareil.
-        </p>
+    <ion-content :fullscreen="true">
+      <div class="connexion">
+        <!-- Bandeau pêche, comme la photo de la page détail -->
+        <header class="hero" aria-hidden="true">
+          <span class="bulle bulle-1"><ion-icon :icon="pizzaOutline" /></span>
+          <span class="bulle bulle-2"><ion-icon :icon="cafeOutline" /></span>
+          <span class="bulle bulle-3"><ion-icon :icon="iceCreamOutline" /></span>
+          <div class="marque">
+            <ion-icon :icon="restaurantOutline" />
+          </div>
+        </header>
 
-        <section class="carte-connexion" aria-label="Connexion">
-          <ion-button expand="block" class="bouton-anonyme" @click="seConnecter" :disabled="chargement">
-            <ion-spinner v-if="chargement" name="crescent" />
-            <template v-else>
-              <ion-icon slot="start" :icon="personOutline" />
-              Continuer en anonyme
-            </template>
-          </ion-button>
+        <!-- Feuille arrondie qui remonte sur le bandeau -->
+        <main class="feuille">
+          <span class="puce">Bienvenue dans votre cuisine</span>
+          <h1>Vos recettes,<br />toujours à portée de main.</h1>
+          <p class="description">
+            Entrez sans compte : une session anonyme est créée sur cet appareil.
+          </p>
 
-          <ion-text v-if="erreur" color="danger" class="message-erreur">
-            <p>{{ erreur }}</p>
-          </ion-text>
-        </section>
-      </main>
+          <section class="carte-connexion" aria-label="Connexion">
+            <ion-button expand="block" class="bouton-anonyme" @click="seConnecter" :disabled="chargement">
+              <ion-spinner v-if="chargement" name="crescent" />
+              <template v-else>
+                <ion-icon slot="start" :icon="personOutline" />
+                Continuer en anonyme
+              </template>
+            </ion-button>
+
+            <p class="astuce">
+              <ion-icon :icon="lockClosedOutline" />
+              Ni e-mail, ni mot de passe.
+            </p>
+
+            <ion-text v-if="erreur" color="danger" class="message-erreur">
+              <p>{{ erreur }}</p>
+            </ion-text>
+          </section>
+        </main>
+      </div>
     </ion-content>
   </ion-page>
 </template>
@@ -33,7 +48,14 @@
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { IonPage, IonContent, IonButton, IonSpinner, IonText, IonIcon } from '@ionic/vue';
-import { personOutline, restaurantOutline } from 'ionicons/icons';
+import {
+  personOutline,
+  restaurantOutline,
+  pizzaOutline,
+  cafeOutline,
+  iceCreamOutline,
+  lockClosedOutline,
+} from 'ionicons/icons';
 import { connecterAnonymement } from '@/services/authService';
 
 const route = useRoute();
@@ -62,83 +84,4 @@ async function seConnecter() {
 }
 </script>
 
-<style scoped>
-.connexion-page {
-  --background: var(--app-bg);
-}
-
-.connexion-contenu {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 100%;
-  max-width: 460px;
-  margin: 0 auto;
-  padding: 28px 8px;
-}
-
-.marque {
-  display: grid;
-  place-items: center;
-  width: 68px;
-  height: 68px;
-  margin-bottom: 30px;
-  border-radius: 22px;
-  background: var(--ion-color-primary);
-  color: var(--ion-color-primary-contrast);
-  font-size: 2rem;
-  box-shadow: 0 10px 24px rgba(245, 154, 95, 0.28);
-}
-
-.sur-titre {
-  margin: 0 0 10px;
-  color: var(--app-accent-text);
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-
-h1 {
-  margin: 0;
-  color: var(--app-text);
-  font-size: clamp(2rem, 9vw, 2.7rem);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.04em;
-}
-
-.description {
-  max-width: 350px;
-  margin: 16px 0 26px;
-  color: var(--app-muted);
-  line-height: 1.6;
-}
-
-.carte-connexion {
-  padding: 20px;
-  border-radius: 26px;
-  background: var(--app-card);
-  box-shadow: var(--app-shadow);
-}
-
-.bouton-anonyme {
-  min-height: 50px;
-  margin: 0;
-}
-
-.bouton-anonyme {
-  --background: var(--app-dock);
-  --color: #fff;
-  --border-radius: 16px;
-}
-
-.bouton-anonyme ion-icon {
-  font-size: 1.2rem;
-}
-
-
-.message-erreur p {
-  margin: 14px 0 0;
-  font-size: 0.9rem;
-}
-
-</style>
+<style scoped src="../theme/pages/ConnexionPage.css"></style>
