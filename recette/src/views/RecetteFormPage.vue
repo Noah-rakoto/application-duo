@@ -142,6 +142,18 @@ function valider(): boolean {
   if (idCategorie.value === '') erreurs.value.categorie = 'Choisissez une catégorie';
   const auMoinsUnIngredient = lignes.value.some((l) => l.libelle.trim() !== '');
   if (!auMoinsUnIngredient) erreurs.value.ingredients = 'Ajoutez au moins un ingrédient';
+
+  // doublons : même normalisation que trouverOuCreerIngredient (trim + minuscules)
+  const dejaVus = new Set<string>();
+  for (const l of lignes.value) {
+    const nom = l.libelle.trim().toLowerCase();
+    if (nom === '') continue;
+    if (dejaVus.has(nom)) {
+      erreurs.value.ingredients = `Ingrédient en double : ${nom}`;
+      break;
+    }
+    dejaVus.add(nom);
+  }
   if (preparation.value.trim() === '') erreurs.value.preparation = 'La préparation est obligatoire';
   return Object.keys(erreurs.value).length === 0;
 }
