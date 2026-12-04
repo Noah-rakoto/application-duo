@@ -4,7 +4,11 @@
  * <ion-button color="primary">, <ion-badge>, <ion-fab-button>...
  */
 
-/* Jetons de couleur : clair par défaut, redéfinis en sombre plus bas */
+/*
+ * Jetons de couleur : valeurs claires de secours.
+ * Les vraies valeurs (clair ou sombre) viennent de la table SQLite `themes`
+ * et sont posées sur <html> par appliquerTheme() (src/services/preferenceService.ts).
+ */
 :root {
   --app-bg: #f4f0eb;
   --app-card: #ffffff;
@@ -15,19 +19,6 @@
   --app-accent-text: #b05a24; /* orange foncé : lisible en texte sur fond clair */
   --app-shadow: 0 6px 20px rgba(38, 36, 34, 0.07);
   --app-radius: 24px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --app-bg: #171615;
-    --app-card: #232120;
-    --app-text: #f4f0eb;
-    --app-muted: #a39d97;
-    --app-soft: #2e2b29;
-    --app-dock: #0d0c0c;
-    --app-accent-text: #f59a5f;
-    --app-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-  }
 }
 
 /* :root.md / :root.ios : même poids que la palette sombre d'Ionic, donc on passe après elle */

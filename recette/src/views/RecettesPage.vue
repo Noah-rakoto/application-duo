@@ -27,6 +27,15 @@
             <ion-button
               class="bouton-deconnexion"
               fill="clear"
+              :aria-label="modeSombre ? 'Passer en mode clair' : 'Passer en mode sombre'"
+              :title="modeSombre ? 'Mode clair' : 'Mode sombre'"
+              @click="basculerTheme"
+            >
+              <ion-icon slot="icon-only" :icon="modeSombre ? sunnyOutline : moonOutline" />
+            </ion-button>
+            <ion-button
+              class="bouton-deconnexion"
+              fill="clear"
               aria-label="Se déconnecter"
               title="Se déconnecter"
               :disabled="deconnexionEnCours"
@@ -139,9 +148,18 @@ import recetteService from '@/services/recetteService';
 import ingredientService from '@/services/ingredientService';
 import { formatDate } from '../../utils/format';
 import { normaliser, iconeCategorie } from '../../utils/format';
-import { gridOutline, nutritionOutline, alertCircleOutline, bookOutline, searchOutline, personCircleOutline, logOutOutline } from 'ionicons/icons';
+import { gridOutline, nutritionOutline, alertCircleOutline, bookOutline, searchOutline, personCircleOutline, logOutOutline, moonOutline, sunnyOutline } from 'ionicons/icons';
 import { useRouter } from 'vue-router';
 import { nomAffiche, utilisateur, deconnecter } from '@/services/authService';
+import { appliquerTheme } from '@/services/preferenceService';
+
+// Thème : l'état initial vient de main.ts (classe posée sur <html> après lecture SQLite)
+const modeSombre = ref(document.documentElement.classList.contains('ion-palette-dark'));
+
+async function basculerTheme() {
+  modeSombre.value = !modeSombre.value;
+  await appliquerTheme(modeSombre.value ? 'sombre' : 'clair');
+}
 
 const router = useRouter();
 const recettes = ref<Recette[]>([]);
